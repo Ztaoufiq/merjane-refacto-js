@@ -9,6 +9,7 @@ import {NormalProductHandler} from '@/services/product-handlers/normal-product.h
 import {SeasonalProductHandler} from '@/services/product-handlers/seasonal-product.handler.js';
 import {ExpirableProductHandler} from '@/services/product-handlers/expirable-product.handler.js';
 import {ProductHandlerFactory} from '@/services/product-handlers/product-handler.factory.js';
+import {ProcessOrderService} from '@/services/impl/process-order.service.js';
 
 declare module '@fastify/awilix' {
 
@@ -21,6 +22,7 @@ declare module '@fastify/awilix' {
 		seasonalHandler: SeasonalProductHandler;
 		expirableHandler: ExpirableProductHandler;
 		productHandlerFactory: ProductHandlerFactory;
+		processOrderService: ProcessOrderService;
 	}
 }
 
@@ -50,6 +52,9 @@ export async function configureDiContext(
 	});
 	diContainer.register({
 		productHandlerFactory: asClass(ProductHandlerFactory),
+	});
+	diContainer.register({
+		processOrderService: asClass(ProcessOrderService),
 	});
 }
 
