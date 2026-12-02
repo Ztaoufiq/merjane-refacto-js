@@ -5,6 +5,11 @@ import {type INotificationService} from '@/services/notifications.port.js';
 import {NotificationService} from '@/services/impl/notification.service.js';
 import {type Database} from '@/db/type.js';
 import {ProductService} from '@/services/impl/product.service.js';
+import {DrizzleProductRepository, type ProductRepository} from '@/repositories/product.repository.js';
+import {NormalProductHandler} from '@/services/product-handlers/normal-product.handler.js';
+import {SeasonalProductHandler} from '@/services/product-handlers/seasonal-product.handler.js';
+import {ExpirableProductHandler} from '@/services/product-handlers/expirable-product.handler.js';
+import {ProductHandlerFactory} from '@/services/product-handlers/product-handler.factory.js';
 
 declare module '@fastify/awilix' {
 
@@ -13,6 +18,11 @@ declare module '@fastify/awilix' {
 		db: Database;
 		ns: INotificationService;
 		ps: ProductService;
+		productRepository: ProductRepository;
+		normalHandler: NormalProductHandler;
+		seasonalHandler: SeasonalProductHandler;
+		expirableHandler: ExpirableProductHandler;
+		productHandlerFactory: ProductHandlerFactory;
 	}
 }
 
@@ -30,6 +40,21 @@ export async function configureDiContext(
 	});
 	diContainer.register({
 		ps: asClass(ProductService),
+	});
+	diContainer.register({
+		productRepository: asClass(DrizzleProductRepository),
+	});
+	diContainer.register({
+		normalHandler: asClass(NormalProductHandler),
+	});
+	diContainer.register({
+		seasonalHandler: asClass(SeasonalProductHandler),
+	});
+	diContainer.register({
+		expirableHandler: asClass(ExpirableProductHandler),
+	});
+	diContainer.register({
+		productHandlerFactory: asClass(ProductHandlerFactory),
 	});
 }
 
