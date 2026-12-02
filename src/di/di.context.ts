@@ -5,6 +5,7 @@ import {type INotificationService} from '@/services/notifications.port.js';
 import {NotificationService} from '@/services/impl/notification.service.js';
 import {type Database} from '@/db/type.js';
 import {DrizzleProductRepository, type ProductRepository} from '@/repositories/product.repository.js';
+import {DrizzleOrderRepository, type OrderRepository} from '@/repositories/order.repository.js';
 import {NormalProductHandler} from '@/services/product-handlers/normal-product.handler.js';
 import {SeasonalProductHandler} from '@/services/product-handlers/seasonal-product.handler.js';
 import {ExpirableProductHandler} from '@/services/product-handlers/expirable-product.handler.js';
@@ -18,6 +19,7 @@ declare module '@fastify/awilix' {
 		db: Database;
 		ns: INotificationService;
 		productRepository: ProductRepository;
+		orderRepository: OrderRepository;
 		normalHandler: NormalProductHandler;
 		seasonalHandler: SeasonalProductHandler;
 		expirableHandler: ExpirableProductHandler;
@@ -40,6 +42,9 @@ export async function configureDiContext(
 	});
 	diContainer.register({
 		productRepository: asClass(DrizzleProductRepository),
+	});
+	diContainer.register({
+		orderRepository: asClass(DrizzleOrderRepository),
 	});
 	diContainer.register({
 		normalHandler: asClass(NormalProductHandler),

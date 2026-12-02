@@ -1,39 +1,25 @@
 /* eslint-disable no-await-in-loop */
-import {eq} from 'drizzle-orm';
-import {orders} from '@/db/schema.js';
-import {type Database} from '@/db/type.js';
+import {type OrderRepository} from '@/repositories/order.repository.js';
 import {type ProductHandlerFactory} from '@/services/product-handlers/product-handler.factory.js';
 
 export class ProcessOrderService {
-	private readonly db: Database;
+	private readonly orderRepository: OrderRepository;
 
 	private readonly productHandlerFactory: ProductHandlerFactory;
 
-	public constructor({db, productHandlerFactory}: {
-		db: Database;
+	public constructor({orderRepository, productHandlerFactory}: {
+		orderRepository: OrderRepository;
 		productHandlerFactory: ProductHandlerFactory;
 	}) {
-		this.db = db;
+		this.orderRepository = orderRepository;
 		this.productHandlerFactory = productHandlerFactory;
 	}
 
 	public async processOrder(orderId: number): Promise<number> {
 		const now = new Date();
-		const order = (await this.db.query.orders
-			.findFirst({
-				where: eq(orders.id, orderId),
-				with: {
-					products: {
-						columns: {},
-						with: {
-							product: true,
-						},
-					},
-				},
-			}))!;
-		const {products: productList} = order;
+		const order = (await this.orderRepository.findWithProducts(orderId))!;
 
-		for (const {product} of productList) {
+		for (const {product} of order.products) {
 			const handler = this.productHandlerFactory.getHandler(product.type);
 			if (handler) {
 				await handler.handle(product, now);
