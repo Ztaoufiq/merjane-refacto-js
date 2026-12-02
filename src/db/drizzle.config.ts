@@ -9,10 +9,15 @@ const dotenvPath = process.env['CONFIG_PATH']
 	: undefined;
 dotenv.config(dotenvPath ? {path: dotenvPath} : undefined);
 
+const databaseUri = process.env['DB_URI'];
+if (!databaseUri) {
+	throw new Error('DB_URI environment variable is required');
+}
+
 export default defineConfig({
 	schema: path.resolve(__dirname, 'schema.ts'),
 	dialect: 'sqlite',
 	dbCredentials: {
-		url: process.env['DB_URI']!,
+		url: databaseUri,
 	},
 });

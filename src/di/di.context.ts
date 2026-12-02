@@ -1,4 +1,4 @@
-import {type Cradle, diContainer} from '@fastify/awilix';
+import {diContainer} from '@fastify/awilix';
 import {asClass, asValue} from 'awilix';
 import {type FastifyBaseLogger, type FastifyInstance} from 'fastify';
 import {type INotificationService} from '@/services/notifications.port.js';
@@ -61,10 +61,4 @@ export async function configureDiContext(
 	diContainer.register({
 		processOrderService: asClass(ProcessOrderService),
 	});
-}
-
-export function resolve<Service extends keyof Cradle>(
-	service: Service,
-): Cradle[Service] {
-	return diContainer.resolve(service);
 }

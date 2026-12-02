@@ -15,7 +15,10 @@ export class SeasonalProductHandler implements ProductHandler {
 	}
 
 	public async handle(product: Product, now: Date): Promise<void> {
-		const isInSeason = now > product.seasonStartDate! && now < product.seasonEndDate!;
+		const isInSeason = product.seasonStartDate !== null
+			&& product.seasonEndDate !== null
+			&& now > product.seasonStartDate
+			&& now < product.seasonEndDate;
 		if (isInSeason && product.available > 0) {
 			product.available -= 1;
 			await this.productRepository.save(product);
@@ -27,14 +30,14 @@ export class SeasonalProductHandler implements ProductHandler {
 
 	private async handleOffSeasonOrRupture(product: Product, now: Date): Promise<void> {
 		const restockDate = new Date(now.getTime() + (product.leadTime * MS_PER_DAY));
-		if (restockDate > product.seasonEndDate!) {
+		if (product.seasonEndDate === null || restockDate > product.seasonEndDate) {
 			this.ns.sendOutOfStockNotification(product.name);
 			product.available = 0;
 			await this.productRepository.save(product);
 			return;
 		}
 
-		if (product.seasonStartDate! > now) {
+		if (product.seasonStartDate !== null && product.seasonStartDate > now) {
 			this.ns.sendOutOfStockNotification(product.name);
 			await this.productRepository.save(product);
 			return;

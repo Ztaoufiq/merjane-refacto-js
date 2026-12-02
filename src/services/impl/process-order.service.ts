@@ -17,7 +17,10 @@ export class ProcessOrderService {
 
 	public async processOrder(orderId: number): Promise<number> {
 		const now = new Date();
-		const order = (await this.orderRepository.findWithProducts(orderId))!;
+		const order = await this.orderRepository.findWithProducts(orderId);
+		if (!order) {
+			throw new Error(`Order ${orderId} not found`);
+		}
 
 		for (const {product} of order.products) {
 			const handler = this.productHandlerFactory.getHandler(product.type);
